@@ -144,7 +144,7 @@ it was lost; the IPED process kept running on its own), so there is no summary l
 | M3 | `lite` | lite (4 threads) | -Xmx2g | 742 s (12.4 m) | 3,451 MB | 3,026 MB | 26,710 | 1 |
 
 Key findings from the isolation matrix:
-1. **Fix for SQLite race condition confirmed:** M0 (`master` default) crashed with 1,109 "no such table: t1" errors and failed commit. M0b (`lite` default) ran without any SQLite table errors and exported all 26,710 items successfully, confirming that the striped locks on `ExportFileTask` in commit `9dfcf3358` fixed that concurrency bug.
+1. **SQLite errors in M0: cause unknown, fix not confirmed** (corrected 2026-12-24). M0 (`master`, default profile) had 1,109 "no such table: t1" errors and a failed commit. M0b (`lite`, default profile) finished with all 26,710 items, but this is one run of each engine and does not show that the striped locks of commit `9dfcf3358` fixed anything; an earlier version of this file wrongly said so. The first error before the "no such table" ones was not checked and the logs were not kept. In the review of [PR 3046](https://github.com/sepinf-inc/IPED/pull/3046), the IPED maintainer did not reproduce the errors without the lock and got both messages by simulating a full disk (SQLite rolls back the uncommitted `CREATE TABLE`). A full disk is possible here but not demonstrated: free space was not monitored during M0.
 2. **Speedup:** M3 (`lite` engine with lite profile) finished in 742 s vs 1,661 s in M2 (`master` engine with lite profile), more than 2x faster due to reduced locking overhead and smaller text cache thrashing.
 3. **M3 dump:** One heap dump was generated in M3 during signature detection of a specific `.doc` attachment in Worker-2. Memory reached peak JVM allocation under 2 GB constraint.
 
